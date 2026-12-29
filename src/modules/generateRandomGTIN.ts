@@ -1,5 +1,6 @@
 import { calculateCheckDigitForGTIN } from "./calculateCheckDigitForGTIN";
 import { errorsList } from "./errorsList";
+import { isValidPrefixOfGTIN } from "./isValidPrefixOfGTIN";
 
 const validGtinTypeParams = ["GTIN-8", "GTIN-12", "GTIN-13", "GTIN-14"];
 
@@ -29,10 +30,14 @@ export function generateRandomGTIN(gtinType: "GTIN-8" | "GTIN-12" | "GTIN-13" | 
     if (!validGtinTypeParams.includes(gtinType)) {
         throw new Error(errorsList.invalidGtinTypeForGenerateRandomGTIN);
     } else {
-        let gtinWithoutCheckDigit = "";
-        for (let i = 0; i < gtinLengthMap[gtinType] - 1; i++) {
-            gtinWithoutCheckDigit += digits.charAt(Math.floor(Math.random() * digits.length));
-        }
-        return (gtinWithoutCheckDigit += calculateCheckDigitForGTIN(gtinWithoutCheckDigit));
+        let gtin: string;
+        do {
+            gtin = "";
+            for (let i = 0; i < gtinLengthMap[gtinType] - 1; i++) {
+                gtin += digits.charAt(Math.floor(Math.random() * digits.length));
+            }
+            gtin += calculateCheckDigitForGTIN(gtin);
+        } while (!isValidPrefixOfGTIN(gtin));
+        return gtin;
     }
 }
