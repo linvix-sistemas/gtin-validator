@@ -9,7 +9,13 @@ import prefixList from "./prefixList";
  */
 
 export function isValidPrefixOfGTIN(productCode: string, returnBooleanOrThrowError: "boolean" | "error" = "boolean") {
-    const gtinPrefix = productCode.substr(0, 3);
+    // GTIN-12 has an implied leading zero. GTIN-14 starts with an indicator or a padding zero.
+    let gtinPrefix = productCode.slice(0, 3);
+    if (productCode.length === 12) {
+        gtinPrefix = "0" + productCode.slice(0, 2);
+    } else if (productCode.length === 14) {
+        gtinPrefix = productCode.slice(1, 4);
+    }
     let isValid = false;
 
     for (let i = 0; i < prefixList.length; i++) {
